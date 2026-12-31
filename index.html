@@ -999,6 +999,44 @@ table.w th{background:linear-gradient(180deg,#1d2b4e,#121a30);color:#9fb4e0;lett
  .imx .list button{padding-left:10px}
 }
 </style>
+<style id="titleSpace">
+body.on-title #screen{background:radial-gradient(ellipse at 50% 30%,#241a4d 0%,#130d30 42%,#080518 72%,#030109 100%)!important}
+body.on-title #screen::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(1.4px 1.4px at 30px 40px,#fff,transparent),
+  radial-gradient(1px 1px at 130px 90px,#cfe0ff,transparent),
+  radial-gradient(1.6px 1.6px at 210px 160px,#fff,transparent),
+  radial-gradient(1px 1px at 80px 230px,#bcd4ff,transparent),
+  radial-gradient(1.3px 1.3px at 270px 60px,#fff,transparent),
+  radial-gradient(1px 1px at 180px 290px,#e0e8ff,transparent),
+  radial-gradient(1.2px 1.2px at 40px 150px,#fff,transparent),
+  radial-gradient(1px 1px at 240px 220px,#cfe0ff,transparent);
+ background-size:320px 320px,320px 320px,320px 320px,320px 320px,320px 320px,320px 320px,200px 200px,200px 200px;
+ animation:twk 4.5s ease-in-out infinite}
+@keyframes twk{0%,100%{opacity:.45}50%{opacity:1}}
+body.on-title #screen::after{content:"";position:fixed;z-index:0;pointer-events:none;top:0;left:0;width:150px;height:2px;border-radius:2px;
+ background:linear-gradient(90deg,transparent,#fff 70%,#bfe0ff);filter:drop-shadow(0 0 6px #bfe0ff);opacity:0;
+ transform:translate(-12vw,-6vh) rotate(26deg);animation:shoot 7s ease-in infinite 2s}
+@keyframes shoot{0%{opacity:0;transform:translate(-12vw,-6vh) rotate(26deg)}4%{opacity:1}22%{opacity:1}34%{opacity:0;transform:translate(96vw,60vh) rotate(26deg)}100%{opacity:0}}
+body.on-title #screenBox{
+ background:radial-gradient(circle at 50% 168%,#8a2208 0%,#531306 30%,#2c0a04 56%,#170504 82%)!important;
+ border:2px solid #ff7a2a!important;overflow:hidden;position:relative;
+ box-shadow:0 0 46px rgba(255,90,20,.5),0 0 120px rgba(255,50,10,.28),inset 0 0 70px rgba(255,120,30,.13)!important}
+body.on-title #screenBox>*{position:relative;z-index:2}
+body.on-title #screenBox::after{content:"";position:absolute;left:50%;bottom:-66%;width:160%;aspect-ratio:1/1;transform:translateX(-50%);
+ border-radius:50%;z-index:0;pointer-events:none;
+ background:radial-gradient(circle at 50% 36%,#4a92cf 0%,#2a6098 22%,#17426f 46%,#0d2a49 68%,#071a30 100%);
+ box-shadow:0 -4px 26px 3px rgba(255,165,65,.9),0 0 90px 12px rgba(255,90,20,.55),inset 0 16px 48px rgba(255,205,115,.6),inset 0 3px 12px rgba(255,255,235,.7)}
+body.on-title #screenBox::before{content:"";position:absolute;left:50%;bottom:31%;width:58%;height:22%;transform:translateX(-50%);z-index:1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 100%,rgba(255,228,150,.65),rgba(255,120,30,.32) 46%,transparent 72%);
+ filter:blur(7px);animation:flamefl 2.4s ease-in-out infinite}
+@keyframes flamefl{0%,100%{opacity:.68;transform:translateX(-50%) scaleY(1)}50%{opacity:1;transform:translateX(-50%) scaleY(1.14)}}
+body.on-title #screenBox [style*="color:#888"],body.on-title #screenBox [style*="color:#9a9a9a"]{color:#ffe2c6!important;text-shadow:0 1px 4px #000,0 0 3px #000}
+body.on-title #screenBox .hint{text-shadow:0 1px 3px #000}
+body.on-title #screenBox .hint{color:#ffcf9a!important}
+body.on-title #screenBox .bt-sub{color:#ffd9a0!important}
+@media(prefers-reduced-motion:reduce){body.on-title #screen::before,body.on-title #screen::after{animation:none}}
+</style>
 </head>
 <body>
 <header>
@@ -5464,8 +5502,8 @@ function soSortRows(rows,forced){ const key=new Map(rows.map(r=>[r,SO_SORT==="hp
 function soSortBar(){ const b=(k,t)=>`<button style="padding:3px 10px;font-size:12px;${SO_SORT===k?"background:var(--gold);color:#000;font-weight:bold":""}" onclick="window._soSort('${k}')">${t}</button>`; return `<div style="margin:2px 0 6px;display:flex;gap:6px;align-items:center"><span class="hint" style="margin:0">排序：</span>${b("lv","等級 高→低")}${b("hp","HP 高→低")}</div>`; }
 window._soSort=k=>{ SO_SORT=k; sfx("click"); if(window._soRedraw) window._soRedraw(); };
 function soOpen(html){ const sb=$("screenBox"), sc=$("screen"); const on=sc.classList.contains("show"); const a=sb.scrollTop, b=sc.scrollTop, k=KBSEL; openScreen(html); if(on){ const rs=()=>{ sb.scrollTop=a; sc.scrollTop=b; }; rs(); KBSEL=k; try{ kbScreenSync(); }catch(e){} rs(); requestAnimationFrame(rs); } }
-function openScreen(html){ $("screen").classList.remove("imx-on","side"); document.body.classList.remove("imx-open"); $("screenBox").innerHTML=html; $("screen").classList.add("show"); try{ $("screenBox").scrollTop=0; }catch(e){} KBSEL=0; try{ kbScreenSync(); }catch(e){} try{ $("screenBox").scrollTop=0; }catch(e){} }
-function closeScreen(){ document.body.classList.remove("imx-open"); $("screen").classList.remove("show"); try{render();}catch(e){} }
+function openScreen(html){ $("screen").classList.remove("imx-on","side"); document.body.classList.remove("imx-open"); $("screenBox").innerHTML=html; try{ document.body.classList.toggle("on-title",!!$("screenBox").querySelector(".bigtitle-wrap")); }catch(e){} $("screen").classList.add("show"); try{ $("screenBox").scrollTop=0; }catch(e){} KBSEL=0; try{ kbScreenSync(); }catch(e){} try{ $("screenBox").scrollTop=0; }catch(e){} }
+function closeScreen(){ document.body.classList.remove("imx-open"); document.body.classList.remove("on-title"); $("screen").classList.remove("show"); try{render();}catch(e){} }
 /* ---------- 劇情背景（原創場景插畫，SVG） ---------- */
 const BGS={earth:"地球・山區",city:"城市",sea:"海岸",desert:"沙漠",base:"基地內部",night:"夜晚",space:"宇宙",fortress:"敵方要塞"};
 function sceneSVG(k){
