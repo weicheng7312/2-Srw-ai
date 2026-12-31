@@ -31,7 +31,7 @@ button.pri{background:#2d5a9a;border-color:#4a7cc4}
 .unit{position:relative;z-index:2;width:calc(var(--cs) - 6px);height:calc(var(--cs) - 6px);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;border:2px solid #fff;text-shadow:0 1px 2px #000;line-height:1}
 .errtoast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:200;background:#6a1018;border:2px solid #ff8a8a;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;max-width:92vw}
 #fltMenu{position:fixed;right:118px;top:8px;height:34px;z-index:150;display:none;background:#1a2a52ee;border:2px solid #9fb4e0;color:#fff;font-weight:bold;padding:5px 10px;border-radius:6px}
-#screen{z-index:140}
+#screen{z-index:140;background:#06070d}
 .dbgck{display:block;margin:3px 0;cursor:pointer}.dbgev{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px}.dbgev>div{padding:3px 0;border-bottom:1px solid #ffffff10}.dbgev button{padding:1px 8px}
 .pt2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.pt2{grid-template-columns:1fr}}
 #gmTitle{font-size:26px!important;border:3px solid #000;background:#0a0a0a;padding:4px 16px;border-radius:6px;box-shadow:0 0 0 1px #ffd24a55}
@@ -1032,7 +1032,9 @@ body.on-title #screenBox::before{content:"";position:absolute;left:50%;bottom:31
  filter:blur(7px);animation:flamefl 2.4s ease-in-out infinite}
 @keyframes flamefl{0%,100%{opacity:.68;transform:translateX(-50%) scaleY(1)}50%{opacity:1;transform:translateX(-50%) scaleY(1.14)}}
 @media (min-width:600px){body.on-title #screenBox::after{width:110%;bottom:-56%}body.on-title #screenBox::before{bottom:25%;width:44%;height:18%}}
-body.on-title #screenBox [style*="color:#888"],body.on-title #screenBox [style*="color:#9a9a9a"]{color:#ffe2c6!important;text-shadow:0 1px 4px #000,0 0 3px #000}
+body.on-title #screenBox:has(.space-screen)::after{width:116%;bottom:-74%}
+body.on-title #screenBox:has(.space-screen)::before{bottom:14%;width:42%;height:15%}
+body.on-title #screenBox [style*="color:#888"],body.on-title #screenBox [style*="color:#9a9a9a"],body.on-title #screenBox [style*="color:#aaa"]{color:#ffe2c6!important;text-shadow:0 1px 4px #000,0 0 3px #000}
 body.on-title #screenBox .hint{text-shadow:0 1px 3px #000}
 body.on-title #screenBox .hint{color:#ffcf9a!important}
 body.on-title #screenBox .bt-sub{color:#ffd9a0!important}
@@ -5503,7 +5505,7 @@ function soSortRows(rows,forced){ const key=new Map(rows.map(r=>[r,SO_SORT==="hp
 function soSortBar(){ const b=(k,t)=>`<button style="padding:3px 10px;font-size:12px;${SO_SORT===k?"background:var(--gold);color:#000;font-weight:bold":""}" onclick="window._soSort('${k}')">${t}</button>`; return `<div style="margin:2px 0 6px;display:flex;gap:6px;align-items:center"><span class="hint" style="margin:0">排序：</span>${b("lv","等級 高→低")}${b("hp","HP 高→低")}</div>`; }
 window._soSort=k=>{ SO_SORT=k; sfx("click"); if(window._soRedraw) window._soRedraw(); };
 function soOpen(html){ const sb=$("screenBox"), sc=$("screen"); const on=sc.classList.contains("show"); const a=sb.scrollTop, b=sc.scrollTop, k=KBSEL; openScreen(html); if(on){ const rs=()=>{ sb.scrollTop=a; sc.scrollTop=b; }; rs(); KBSEL=k; try{ kbScreenSync(); }catch(e){} rs(); requestAnimationFrame(rs); } }
-function openScreen(html){ $("screen").classList.remove("imx-on","side"); document.body.classList.remove("imx-open"); $("screenBox").innerHTML=html; try{ document.body.classList.toggle("on-title",!!$("screenBox").querySelector(".bigtitle-wrap")); }catch(e){} $("screen").classList.add("show"); try{ $("screenBox").scrollTop=0; }catch(e){} KBSEL=0; try{ kbScreenSync(); }catch(e){} try{ $("screenBox").scrollTop=0; }catch(e){} }
+function openScreen(html){ $("screen").classList.remove("imx-on","side"); document.body.classList.remove("imx-open"); $("screenBox").innerHTML=html; try{ document.body.classList.toggle("on-title",!!$("screenBox").querySelector(".bigtitle-wrap,.space-screen")); }catch(e){} $("screen").classList.add("show"); try{ $("screenBox").scrollTop=0; }catch(e){} KBSEL=0; try{ kbScreenSync(); }catch(e){} try{ $("screenBox").scrollTop=0; }catch(e){} }
 function closeScreen(){ document.body.classList.remove("imx-open"); document.body.classList.remove("on-title"); $("screen").classList.remove("show"); try{render();}catch(e){} }
 /* ---------- 劇情背景（原創場景插畫，SVG） ---------- */
 const BGS={earth:"地球・山區",city:"城市",sea:"海岸",desert:"沙漠",base:"基地內部",night:"夜晚",space:"宇宙",fortress:"敵方要塞"};
@@ -6532,7 +6534,7 @@ function askDiff(go){
 }
 function askDiffThenBegin(){ askDiff(beginStage); }
 function disclaimerScreen(){
-  openScreen(`<div style="text-align:center;padding:40px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh">
+  openScreen(`<div class="space-screen" style="text-align:center;padding:40px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh">
    <div style="font-size:12px;color:#aaa;line-height:1.8;max-width:520px;margin:0 auto 24px;opacity:.9">
     <div style="margin-bottom:10px">⚠️ 免責聲明 / Disclaimer / 免責事項：</div>
     <div style="margin-bottom:10px">本作品為粉絲非營利同人創作，所有角色、機體、圖片與音樂音效版權皆歸原版權方所有。</div>
