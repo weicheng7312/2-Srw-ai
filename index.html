@@ -31,7 +31,7 @@ button.pri{background:#2d5a9a;border-color:#4a7cc4}
 .unit{position:relative;z-index:2;width:calc(var(--cs) - 6px);height:calc(var(--cs) - 6px);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;border:2px solid #fff;text-shadow:0 1px 2px #000;line-height:1}
 .errtoast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:200;background:#6a1018;border:2px solid #ff8a8a;color:#fff;padding:8px 14px;border-radius:6px;font-size:13px;max-width:92vw}
 #fltMenu{position:fixed;right:118px;top:8px;height:34px;z-index:150;display:none;background:#1a2a52ee;border:2px solid #9fb4e0;color:#fff;font-weight:bold;padding:5px 10px;border-radius:6px}
-#screen{z-index:140;background:#06070d}
+#screen{z-index:140}
 .dbgck{display:block;margin:3px 0;cursor:pointer}.dbgev{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px}.dbgev>div{padding:3px 0;border-bottom:1px solid #ffffff10}.dbgev button{padding:1px 8px}
 .pt2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.pt2{grid-template-columns:1fr}}
 #gmTitle{font-size:26px!important;border:3px solid #000;background:#0a0a0a;padding:4px 16px;border-radius:6px;box-shadow:0 0 0 1px #ffd24a55}
@@ -1032,6 +1032,7 @@ body.on-title #screenBox::before{content:"";position:absolute;left:50%;bottom:31
  filter:blur(7px);animation:flamefl 2.4s ease-in-out infinite}
 @keyframes flamefl{0%,100%{opacity:.68;transform:translateX(-50%) scaleY(1)}50%{opacity:1;transform:translateX(-50%) scaleY(1.14)}}
 @media (min-width:600px){body.on-title #screenBox::after{width:110%;bottom:-56%}body.on-title #screenBox::before{bottom:25%;width:44%;height:18%}}
+#screen:has(.blackbg){background:#06070d!important}
 body.on-title #screenBox:has(.space-screen)::after{width:116%;bottom:-74%}
 body.on-title #screenBox:has(.space-screen)::before{bottom:14%;width:42%;height:15%}
 body.on-title #screenBox [style*="color:#888"],body.on-title #screenBox [style*="color:#9a9a9a"],body.on-title #screenBox [style*="color:#aaa"]{color:#ffe2c6!important;text-shadow:0 1px 4px #000,0 0 3px #000}
@@ -1799,14 +1800,14 @@ function fmtT(t){ const d=new Date(t); const p=n=>String(n).padStart(2,"0"); ret
 function saveSlots(mode,ctx){ const back=()=>{ if(ctx==="inter") intermission(); else if(ctx==="title") titleScreen(); else if(ctx==="end") endingScreen(); else closeScreen(); };
   if(mode==="save"&&ctx==="map"&&(!S||S.busy||S.phase!=="p"||S.over)){ log("現在不能存檔（請在我方回合、沒有動作進行中時存檔）"); return; }
   const row=(i)=>{ const d=slotGet(i); const info=d?`<b>${esc(d.name||"")}</b>${d.kind==="map"?` <span class="tag" style="background:#7a3a1a">地圖中・第 ${d.turn} 回合</span>`:` <span class="tag">間歇畫面</span>`}<div class="hint">${(()=>{ const n=((d.G||{}).ng||0)+1; return n>1?`（${n}）`:""; })()}${fmtT(d.time)}　資金 ${d.money}　總回合 ${d.tt}</div>`:`<span class="hint">（空白）</span>`;
-    return `<div class="svrow"><div class="svno">${i}</div><div class="svinfo">${info}</div><div class="svbtn">${mode==="save"?`<button class="pri" onclick="svDo(${i},'${ctx}')">${d?"覆蓋":"存檔"}</button>`:`<button class="pri" ${d?"":"disabled"} onclick="svLoad(${i})">讀取</button>`}${d?`<button onclick="svDel(${i},'${mode}','${ctx}')">刪除</button>`:""}</div></div>`; };
+    return `<div class="svrow"><div class="svno">${i}</div><div class="svinfo">${info}</div><div class="svbtn">${mode==="save"?`<button class="pri" onclick="svDo(${i},'${ctx}')">${d?"覆蓋":"存檔"}</button>`:`<button class="pri" ${d?"":"disabled"} onclick="svLoad(${i})">讀取</button>`}${d?`<button onclick="svExport(${i})">📤 匯出</button><button onclick="svDel(${i},'${mode}','${ctx}')">刪除</button>`:""}</div></div>`; };
   const autos=mode==="load"?autoList():[];
   openScreen(`<h3>${mode==="save"?"💾 存檔":"📂 讀檔"}</h3>
     <div class="hint" style="margin-bottom:6px">${mode==="save"?(ctx==="map"?"地圖中存檔：會記下目前地圖上的所有狀況，讀取後從這個回合繼續。":"存下目前整備畫面的進度。")+"每個存檔欄位只會在你自己按「存檔／覆蓋」時改變，進新關卡不會蓋掉。":"選一個存檔讀取。目前的進度如果沒存會遺失。"}</div>
     <div id="svMsg" class="hint" style="color:var(--gold)"></div>
     <div class="svlist">${Array.from({length:SLOTN},(_,k)=>row(k+1)).join("")}</div>
     ${autos.length?`<h4 style="margin-top:12px">🕘 自動存檔（每一關開始前各留一份）</h4><div class="svlist">${autos.map((a,k)=>`<div class="svrow"><div class="svno">A</div><div class="svinfo"><b>${esc(a.name||"")}</b> <span class="tag">出擊前</span><div class="hint">${fmtT(a.time)}　資金 ${a.money}　總回合 ${a.tt}</div></div><div class="svbtn"><button onclick="svLoadAuto(${k})">讀取</button></div></div>`).join("")}</div>`:""}
-    <div style="margin-top:10px;text-align:center"><button onclick="sfx('cancel');window._svBack&&window._svBack()">返回</button></div>`);
+    <div style="margin-top:10px;text-align:center"><button onclick="svImport('${ctx}')">📥 匯入存檔</button> <button onclick="sfx('cancel');window._svBack&&window._svBack()">返回</button></div>`);
   window._svBack=back; }
 function svRowIn(i){ const d=slotGet(i); const info=d?`<b>${esc(d.name||"")}</b>${d.kind==="map"?` <span class="tag" style="background:#7a3a1a">地圖中・第 ${d.turn} 回合</span>`:` <span class="tag">間歇畫面</span>`}<div class="hint">${(()=>{ const n=((d.G||{}).ng||0)+1; return n>1?`（${n}）`:""; })()}${fmtT(d.time)}　資金 ${d.money}　總回合 ${d.tt}</div>`:`<span class="hint">（空白）</span>`;
   return `<div class="svrow"><div class="svno">${i}</div><div class="svinfo">${info}</div><div class="svbtn"><button class="pri" onclick="svDo(${i},'intab')">${d?"覆蓋":"存檔"}</button>${d?`<button onclick="svLoad(${i})">讀取</button><button onclick="svDel(${i},'save','intab')">刪除</button>`:""}</div></div>`; }
@@ -1836,6 +1837,10 @@ function runBranch(br,done,bg){ const opts=brOpts(br).filter(o=>!o.need||gfHas(o
 function svDo(i,ctx,ok){ const d=slotGet(i); if(d&&!ok){ askYN(`欄位 ${i} 已有存檔<br><b>${esc(d.name||"")}</b><br>是否覆蓋？`,()=>svDo(i,ctx,true)); return; } const err=slotWrite(i,ctx==="intab"?"inter":ctx); sfx(err?"cancel":"lvup"); if(err){ $("svMsg").textContent=err; return; } if(ctx==="intab") intermission(); else saveSlots("save",ctx); $("svMsg").textContent=`✔ 已存到欄位 ${i}`; }
 function svLoad(i){ const d=slotGet(i); if(!d) return; askYN(`讀取欄位 ${i}<br><b>${esc(d.name||"")}</b>？<br><span class="hint">目前沒存的進度會遺失</span>`,()=>slotLoad(d)); }
 function svLoadAuto(k){ const a=autoList()[k]; if(!a) return; askYN(`讀取自動存檔<br><b>${esc(a.name||"")}</b>（出擊前）？`,()=>slotLoad({kind:"inter",G:a.G})); }
+function svExport(i){ const d=slotGet(i); if(!d) return; const nm=(d.name||("欄位"+i)).replace(/[\/:*?"<>|\s]+/g,"_").slice(0,24); const pkg={__srw:"save",v:1,slot:i,name:d.name||"",time:d.time||Date.now(),data:d}; const blob=new Blob([JSON.stringify(pkg)],{type:"application/json"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="SRW存檔-"+nm+".sav"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },1200); try{ sfx("select"); }catch(e){} }
+function svImport(ctx){ const inp=document.createElement("input"); inp.type="file"; inp.accept=".sav,.json,.txt,application/json,text/plain"; inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const err=m=>{ const e=$("svMsg"); if(e) e.textContent=m; }; const r=new FileReader(); r.onload=()=>{ let pkg; try{ pkg=JSON.parse(r.result); }catch(e){ err("⚠ 檔案格式錯誤，無法讀取"); return; } const d=(pkg&&pkg.__srw==="save"&&pkg.data)?pkg.data:(pkg&&pkg.kind&&pkg.G?pkg:null); if(!d||!d.G){ err("⚠ 這不是有效的存檔檔案"); return; } window._svImp=d; svImportPick(ctx,d); }; r.onerror=()=>err("⚠ 讀取檔案失敗"); r.readAsText(f); }; inp.click(); }
+function svImportPick(ctx,d){ const rows=Array.from({length:SLOTN},(_,k)=>{ const i=k+1; const ex=slotGet(i); return `<div class="svrow"><div class="svno">${i}</div><div class="svinfo">${ex?`<b>${esc(ex.name||"")}</b><div class="hint">${fmtT(ex.time)}</div>`:'<span class="hint">（空白）</span>'}</div><div class="svbtn"><button class="pri" onclick="svImpWrite(${i},'${ctx}')">${ex?"覆蓋":"存入"}</button></div></div>`; }).join(""); openScreen(`<h3>📥 匯入存檔</h3><div id="svMsg" class="hint" style="color:var(--gold)"></div><div class="hint" style="margin-bottom:6px">把「<b>${esc(d.name||"")}</b>」存進哪個欄位？</div><div class="svlist">${rows}</div><div style="margin-top:10px;text-align:center"><button onclick="sfx('cancel');saveSlots('load','${ctx}')">返回</button></div>`); }
+function svImpWrite(i,ctx){ const d=window._svImp; if(!d) return; const go=()=>{ try{ localStorage.setItem(slotKey(i),JSON.stringify(d)); }catch(e){ const m=$("svMsg"); if(m) m.textContent="⚠ 寫入失敗：瀏覽器空間可能已滿"; return; } window._svImp=null; try{ sfx("lvup"); }catch(e){} saveSlots("load",ctx); setTimeout(()=>{ const m=$("svMsg"); if(m) m.textContent="✔ 已匯入到欄位 "+i; },30); }; const ex=slotGet(i); if(ex) askYN(`欄位 ${i} 已有存檔<br><b>${esc(ex.name||"")}</b><br>是否覆蓋？`,go); else go(); }
 function svDel(i,mode,ctx){ askYN(`是否刪除欄位 ${i} 的存檔？`,()=>{ lsDel(slotKey(i)); if(ctx==="intab") intermission(); else saveSlots(mode,ctx); }); }
 let _cs={k:null,t:0}; function confirmSoft(k){ const now=Date.now(); if(_cs.k===k&&now-_cs.t<3000){ _cs.k=null; return true; } _cs={k,t:now}; return false; }
 function saveGame(){ if(TEST) return true; partRenG(); const v=JSON.stringify(G); try{ autoHist(); }catch(e){} let ok=lsSetSafe("srpgF_save",v);
@@ -6522,7 +6527,7 @@ function zkLR(d){ if(ZK.tab==="pilot") zkLv(d); else zkPage(d); }
 function zkTab(){ try{ ZK.tab=ZK.tab==="mech"?"pilot":"mech"; ZK.sel=null; ZK.page=0; window._zkKB=1; zukanScreen(); }catch(e){} }
 function askDiff(go){
   window._diffGo=typeof go==="function"?go:beginStage;
-  openScreen(`<div style="text-align:center;padding:30px 10px">
+  openScreen(`<div class="blackbg" style="text-align:center;padding:30px 10px">
    <h2 style="color:var(--gold);margin-top:0">選擇難易度</h2>
    <div style="display:flex;flex-direction:column;gap:10px;max-width:340px;margin:20px auto">
     <button class="pri" onclick="setDiff('easy');_diffGo()">易　資金×2、精神消耗減半、二次行動等級門檻減半</button>
